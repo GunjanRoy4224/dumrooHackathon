@@ -1,0 +1,13 @@
+# Changelog — Post-Audit Hardening
+
+## v1.1.0 (2026-12-28)
+- **[P0] `clinical_platform/pipeline.py` — Leap-year-safe date shifting:** Replaced the ±29-day boundary search with `_choose_invariant_shift_days()` searching the full `[min_days, max_days]` window (plus `-1461 * k` Gregorian 4-year cycle fallback) and raising explicit `DateShiftInvarianceError` if invariance fails. Verified on **100/100** random salts & every offset in `[-365, -30]` for `E06/E07/E08/E10/E11`.
+- **[P0] `clinical_platform/pipeline.py` — Strict full-string date validation:** Added anchored regex `STRICT_DATE_OR_TS_PATTERN` rejecting trailing garbage (`2020-01-01NOTADATE`) and invalid clock times before slicing `YYYY-MM-DD`.
+- **[P1] `clinical_platform/pipeline.py` — Malformed CSV & 0-byte handling:** Added `_ingest_csv_safe()` failing fast on `0`-byte files and missing required columns, with row-level Python `csv.reader` quarantine fallback for extra commas / broken quoting. Added `non_numeric_controlled_lab` rule and `kept_blank_units` / `kept_text_values` metrics. Removed dead variable `cond_is_dup`.
+- **[P1] `clinical_platform/pipeline.py` — Atomic SQLite & Parquet writes:** Replaced `db_path.unlink()` with same-filesystem temp file + `PRAGMA integrity_check` + table/row-count check + `os.replace()`.
+- **[P1] `clinical_platform/api.py` & `cli.py` — API hardening:** Added ASGI middleware enforcing `414` (`query_string > 1024B`) and `413` (`body > 64KB`), `max_length` on every query param, strict unknown-parameter rejection (`400`), `access_log=False` (prevents pipe-buffer stalls on oversized URL floods), `h11_max_incomplete_event_size=8192`, `timeout_keep_alive=5`.
+- **[P1] `clinical_platform/queries.py` & `api.py` — Cohort flexibility & centralized validation:** Added `max_age`, `lab_operator`, and `drug_match_mode` (`exact`/`contains`) with bounds checks inside `ClinicalQueryEngine.count_cohort()`. Added `PRAGMA busy_timeout = 5000`.
+- **[P2] `clinical_platform/config.py`, `cli.py`, `.gitignore`, `.env.example` — Stable salt management:** Resolved salt via `CLINICAL_PLATFORM_SALT` → `--salt-file` → gitignored `output/.clinical_salt`. Excluded salt from PHI scan and Git.
+- **[P2] `clinical_platform/dashboard.py` — Structured Cohort Query Builder:** Added live multi-criteria cohort form backed by shared `ClinicalQueryEngine` (same validation & `n >= 10` suppression as FastAPI).
+- **[Tests] `tests/test_hardened_audit.py` & `tests/test_privacy_and_api.py`:** Expanded suite from 8 to **30 automated tests** covering 20 required verification areas.
+- **[Docs] `README.md`, `ONE_PAGE_REPORT.md`, `CHANGELOG.md`:** Updated with verified post-fix evidence.

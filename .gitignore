@@ -1,0 +1,19 @@
+# Raw clinical data, secrets/salts, and generated outputs — NEVER commit!
+*.csv
+*.zip
+*.parquet
+*.db
+*.db.tmp
+*.tmp
+*.salt
+.clinical_salt
+data/
+output/
+synthetic_data/
+synthetic_out/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.venv/
+venv/
